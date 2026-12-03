@@ -12,7 +12,7 @@ Written as a working example of a production-shaped API automation stack: Cucumb
 
 | Layer | Technology |
 | --- | --- |
-| Language | Java 17 |
+| Language | Java 21 |
 | Build | Maven |
 | API client | REST Assured 6.0.1 |
 | BDD | Cucumber 7.33 (`cucumber-java`, `cucumber-testng`) |
@@ -28,7 +28,7 @@ Written as a working example of a production-shaped API automation stack: Cucumb
 
 ## Prerequisites
 
-- **JDK 17+**
+- **JDK 21+**
 - **Maven 3.8+**
 - A running **ParaBank** instance (the system under test)
 
@@ -113,13 +113,15 @@ Scenarios stay independent because each gets its own `ScenarioContext` from Pico
 
 ### Pointing at a different environment
 
-`ConfigReader` resolves each property in precedence order — **system property → environment variable → `config.properties`** — so no file edit is needed to change environments:
+`ConfigReader` resolves each property in precedence order — **system property → environment variable → `.env` file → `config.properties`** — so no file edit is needed to change environments:
 
 ```bash
 mvn test -Dbase.url=http://qa-host:8080/parabank/services/bank
 ```
 
 The environment-variable form uppercases the key and replaces dots with underscores, so `base.url` becomes `BASE_URL`.
+
+Secrets go in a `.env` file in the project root (copy `.env.example`). It is gitignored, uses the same uppercase names (`DB_POSTGRES_PASSWORD`), and is only read when it exists, so CI can supply the same values as real environment variables.
 
 ---
 

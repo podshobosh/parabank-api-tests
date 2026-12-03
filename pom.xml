@@ -15,7 +15,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <cucumber.version>7.33.0</cucumber.version>
     <log4j.version>2.23.1</log4j.version>
     <lombok.version>1.18.32</lombok.version>
