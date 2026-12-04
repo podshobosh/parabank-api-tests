@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/podshobosh/parabank-api-tests/actions/workflows/ci.yml/badge.svg)
 
+**[Latest Allure report](https://podshobosh.github.io/parabank-api-tests/)**, published to GitHub Pages from the last run on `main`.
+
 BDD-style REST API test automation framework built against [ParaBank](https://github.com/parasoft/parabank), Parasoft's open-source demo banking application.
 
 Written as a working example of a production-shaped API automation stack: Cucumber for readable specifications, REST Assured for HTTP, TestNG as the engine, and ExtentReports plus Log4j2 for reporting and diagnostics.
@@ -262,7 +264,8 @@ A failed scenario therefore carries the exact HTTP exchange that caused it — n
 1. Starts ParaBank in Docker (publishing ports 8080 and 9001) and waits for it to accept connections.
 2. Seeds the demo database, retrying until the data endpoint returns 200.
 3. Runs `mvn -B test`.
-4. Uploads the reports (`test-output/`, Cucumber HTML/JSON/XML, `logs/`) as a build artifact, even when tests fail.
+4. Uploads the reports (`test-output/`, Allure, Cucumber HTML/JSON/XML, `logs/`) as a build artifact, even when tests fail.
+5. On `main`, publishes the Allure report to GitHub Pages in a separate `deploy-report` job, at <https://podshobosh.github.io/parabank-api-tests/>.
 
 ---
 
