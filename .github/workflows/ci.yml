@@ -69,6 +69,9 @@ jobs:
           docker logs parabank
           exit 1
 
+      - name: Install Allure CLI
+        run: npm install -g allure-commandline@2.46.2
+
       - name: Run API tests
         run: mvn -B test
 
@@ -79,6 +82,8 @@ jobs:
           name: test-reports
           path: |
             test-output/
+            target/allure-report/
+            target/allure-results/
             target/cucumber-reports.html
             target/cucumber.json
             target/cucumber.xml

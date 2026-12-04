@@ -59,8 +59,8 @@ public class TransferStepDefs {
     public void the_transfer_is_confirmed() {
         Assert.assertEquals(context.getResponse().getStatusCode(), 200);
         Assert.assertEquals(context.getResponse().asString().trim(),
-            "Successfully transferred $" + context.getAmount() + " from account #" + context.getFirstAccountId()
-                + " to account #" + context.getSecondAccountId());
+                "Successfully transferred $" + context.getAmount() + " from account #" + context.getFirstAccountId()
+                        + " to account #" + context.getSecondAccountId());
     }
 
     @Then("the first account balance is decreased by {bigdecimal}")

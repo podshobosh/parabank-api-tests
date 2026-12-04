@@ -64,6 +64,18 @@ public class AccountService {
         return client.get(Endpoints.login(username, password));
     }
 
+    public Response getCustomer(String customerId) {
+        return client.get(Endpoints.customer(customerId));
+    }
+
+    public String getAccountId(String customerId) {
+
+        Response accountsResponse = client.get(Endpoints.customerAccounts(customerId));
+        requireOk(accountsResponse, "Listing accounts");
+
+        return accountsResponse.jsonPath().getString("[0].id");
+    }
+
     /**
      * @return the customer id of the logged-in user
      * @throws IllegalStateException if the credentials are rejected
@@ -133,6 +145,18 @@ public class AccountService {
 
         synchronized (WRITE_LOCK) {
             return client.postWithParams(Endpoints.TRANSFER, params);
+        }
+
+    }
+
+    public Response withdraw(String accountId, BigDecimal amount) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("accountId", accountId);
+        params.put("amount", amount);
+
+        synchronized (WRITE_LOCK) {
+            return client.postWithParams(Endpoints.WITHDRAW, params);
+
         }
 
     }

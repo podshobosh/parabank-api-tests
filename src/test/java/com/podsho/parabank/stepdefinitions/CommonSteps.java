@@ -55,7 +55,21 @@ public class CommonSteps {
 
     @Then("response is JSON")
     public void response_is_json() {
-        Assert.assertTrue(context.getResponse().getContentType().startsWith("application/json"),"");
+        Assert.assertTrue(context.getResponse().getContentType().startsWith("application/json"), "");
+    }
+
+    @Given("the ParaBank API is available")
+    public void the_para_bank_api_is_available() {
+        String customerId = ConfigReader.getProperty("test.customer.id");
+        Response response;
+        try {
+            response = service.getCustomer(customerId);
+        } catch (RuntimeException e) {
+            Assert.fail("ParaBank is not reachable at " + ConfigReader.getProperty("base.url"), e);
+            return;
+        }
+        Assert.assertEquals(response.getStatusCode(), 200,
+                "ParaBank answered but the demo data is missing. Seed it with POST /initializeDB");
     }
 
 }

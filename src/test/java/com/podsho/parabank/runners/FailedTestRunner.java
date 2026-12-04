@@ -17,5 +17,7 @@ import io.cucumber.testng.CucumberOptions;
     monochrome = true
 )
 
+//dry - run: mvn test -Dtest=TestRunner -Dcucumber.execution.dry-run=true
+
 public class FailedTestRunner extends AbstractTestNGCucumberTests{
 }
