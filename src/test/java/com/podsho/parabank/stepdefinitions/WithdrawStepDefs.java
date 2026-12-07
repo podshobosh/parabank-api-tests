@@ -64,4 +64,9 @@ public class WithdrawStepDefs {
                 "Expected balance " + expected + " after withdrawing " + amount
                         + " from " + context.getBalance() + ", but it was " + actual);
     }
+
+    @Then("the withdrawal response status should be {int}")
+    public void the_withdrawal_response_status_should_be(int statusCode) {
+        Assert.assertEquals(context.getResponse().getStatusCode(), statusCode);
+    }
 }
