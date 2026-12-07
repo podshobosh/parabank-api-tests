@@ -161,4 +161,8 @@ public class AccountService {
 
     }
 
+    public Response getTransactions(String accountId) {
+        return client.get(Endpoints.transactions(accountId));
+    }
+
 }

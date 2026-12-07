@@ -1,5 +1,8 @@
 Feature: Account lookup by account ID
 
+  Background:
+    Given the ParaBank API is available
+
   @lookUp @PB-201
   Scenario: Account lookup returns expected status code
     Given a customer with a checking account

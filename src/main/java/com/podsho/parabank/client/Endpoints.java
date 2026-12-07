@@ -7,6 +7,7 @@ public final class Endpoints {
     public static final String CREATE_ACCOUNT = "/createAccount";
     public static final String TRANSFER = "/transfer";
     public static final String WITHDRAW = "/withdraw";
+    public static final String TRANSACTIONS = "/transactions";
 
     public static String account(String accountId) {
         return "/accounts/" + accountId;
@@ -22,6 +23,10 @@ public final class Endpoints {
 
     public static String customer(String customerId) {
         return "/customers/" + customerId;
+    }
+
+    public static String transactions(String accountId) {
+        return account(accountId) + TRANSACTIONS;
     }
 
     private Endpoints() {

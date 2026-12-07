@@ -64,7 +64,7 @@ public class CommonSteps {
         Response response;
         try {
             response = service.getCustomer(customerId);
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             Assert.fail("ParaBank is not reachable at " + ConfigReader.getProperty("base.url"), e);
             return;
         }

@@ -1,6 +1,9 @@
 @login
 Feature: Testing login functionality
 
+  Background:
+    Given the ParaBank API is available
+
   @PB-101
   Scenario: User logs in using correct authentication
     Given a user has an existing account with valid credentials

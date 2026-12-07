@@ -2,6 +2,8 @@ package com.podsho.parabank.stepdefinitions;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
 
 import org.testng.Assert;
 import com.podsho.parabank.client.AccountService;
@@ -85,5 +87,27 @@ public class DepositStepDefs {
     public void the_database_balance_has_increased_by(BigDecimal amount) throws SQLException {
         BigDecimal updateBalance = accountDao.getBalance(context.getAccountId());
         Assert.assertEquals(updateBalance.subtract(context.getBalance()).compareTo(amount), 0);
+    }
+
+    @Then("the transactions history contains a {string} of {bigdecimal}")
+    public void the_transactions_history_contains_a_of(String expectedType, BigDecimal expectedAmount) {
+
+        context.setResponse(service.getTransactions(context.getAccountId()));
+
+        List<Map<String, Object>> entries = context.getResponse().jsonPath().getList("$");
+
+        boolean found = false;
+
+        for (Map<String, Object> entry : entries) {
+            String actualType = String.valueOf(entry.get("type"));
+            BigDecimal actualAmount = new BigDecimal(String.valueOf(entry.get("amount")));
+
+            if (actualType.equals(expectedType) && actualAmount.compareTo(expectedAmount) == 0) {
+                found = true;
+            }
+
+        }
+        Assert.assertTrue(found, "Expected a " + expectedType + " of " + expectedAmount
+                + " in the transaction history, but the list was: " + context.getResponse().asString());
     }
 }
