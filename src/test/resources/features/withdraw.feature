@@ -24,3 +24,11 @@ Feature: Withdraw funds from an account
     When I submit a withdrawal of 0.00 from that account
     Then the withdrawal response status should be 400
     And the account balance should be reduced by 0.00
+
+
+  @PB-704 @known-defect
+  Scenario: Reject a withdrawal with a non-positive amount
+    Given an account exists with a balance greater than 25.00
+    When I submit a withdrawal of -50.00 from that account
+    Then the withdrawal response status should be 400
+    And the account balance should be reduced by 0.00  
