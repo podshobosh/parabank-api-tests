@@ -13,6 +13,7 @@ import com.podsho.parabank.listeners.AllureReportListener;
         "json:target/cucumber.json",
         "junit:target/cucumber.xml",
         "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
+        "com.podsho.parabank.listeners.FailureLogListener",
         // Writes failed scenarios (file:line) for FailedTestRunner to pick up
         "rerun:target/failed_scenarios.txt",
         "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm" },
