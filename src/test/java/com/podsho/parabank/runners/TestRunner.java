@@ -24,6 +24,15 @@ import com.podsho.parabank.listeners.AllureReportListener;
         // mvn test -Dcucumber.filter.tags="not @createAccount"
         // mvn test -Dtest=TestRunner -Dcucumber.execution.dry-run=true
 
+        /*
+         * running against local parabank-fixed:
+         * mvnfixed # full normal suite
+         * mvnfixed -Dcucumber.filter.tags="@known-defect" # all known defects
+         * mvnfixed -Dcucumber.filter.tags="@PB-702" # one scenario by id
+         * mvnfixed -Dcucumber.filter.tags="@withdraw" # one feature
+         * mvnfixed -Dcucumber.filter.tags="@PB-702 or @PB-703 or @PB-704" # a few
+         */
+
         monochrome = true
 
 )

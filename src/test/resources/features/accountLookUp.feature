@@ -12,8 +12,8 @@ Feature: Account lookup by account ID
     And response is JSON
     And the response matches the account schema
 
-  @negativelookUp @PB-202
+  @negativelookUp @PB-202 @known-defect
   Scenario: Non-existent account is rejected
     Given non-existent account
     When the account is requested
-    Then status code should be 400
+    Then status code should be 404
