@@ -32,11 +32,15 @@ public class Hooks {
         ApiLogContext.remove();
     }
 
-    /* Wraps the transcript in <pre> so the reporters render it readably, and
-       escapes HTML so XML/JSON payloads don't break the surrounding markup.
-       Ampersand must be escaped first or the entities get double-encoded. */
+    /*
+     * Wraps the transcript in <pre> so the reporters render it readably, and
+     * escapes HTML so XML/JSON payloads don't break the surrounding markup.
+     * Ampersand must be escaped first or the entities get double-encoded.
+     */
     private static String asHtml(String log) {
-        String escaped = log
+        String masked = log.replaceAll("/login/[^/\\s]+/[^/\\s]+", "/login/***/***");
+
+        String escaped = masked
                 .replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;");
