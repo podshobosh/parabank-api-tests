@@ -55,6 +55,30 @@ public class TransferStepDefs {
         context.setAmount(amount);
     }
 
+    @When("user transfers {bigdecimal} dollars from the first account to itself")
+    public void user_transfers_dollars_from_the_first_account_to_itself(BigDecimal amount) {
+        context.setResponse(service.transfer(amount, context.getFirstAccountId(), context.getFirstAccountId()));
+        context.setAmount(amount);
+    }
+
+    @Then("the transfer is rejected")
+    public void the_transfer_is_rejected() {
+        Assert.assertEquals(context.getResponse().getStatusCode(), 400,
+                "Expected the transfer of " + context.getAmount() + " to be rejected, but the API answered: "
+                        + context.getResponse().asString().trim());
+    }
+
+    @Then("the balances of both accounts are unchanged")
+    public void the_balances_of_both_accounts_are_unchanged() {
+        BigDecimal firstNow = service.getBalance(context.getFirstAccountId());
+        BigDecimal secondNow = service.getBalance(context.getSecondAccountId());
+
+        Assert.assertEquals(firstNow.compareTo(context.getFirstBalance()), 0,
+                "First account balance changed from " + context.getFirstBalance() + " to " + firstNow);
+        Assert.assertEquals(secondNow.compareTo(context.getSecondBalance()), 0,
+                "Second account balance changed from " + context.getSecondBalance() + " to " + secondNow);
+    }
+
     @Then("the transfer is confirmed")
     public void the_transfer_is_confirmed() {
         Assert.assertEquals(context.getResponse().getStatusCode(), 200);
