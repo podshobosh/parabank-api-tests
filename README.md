@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/podshobosh/parabank-api-tests/actions/workflows/ci.yml/badge.svg)
 
-**[Latest Allure report](https://podshobosh.github.io/parabank-api-tests/)**, published to GitHub Pages from the last run on `main`.
+**[Latest Allure report](https://podshobosh.github.io/parabank-api-tests/)**, published to GitHub Pages from the last run on `main`. **[Defects found in ParaBank](DEFECTS.md)**, each backed by a failing test and proven fixable.
 
 BDD-style REST API test automation framework built against [ParaBank](https://github.com/parasoft/parabank), Parasoft's open-source demo banking application.
 
@@ -129,53 +129,65 @@ Secrets go in a `.env` file in the project root (copy `.env.example`). It is git
 
 ## Test coverage
 
-| Feature | Scenarios | Tags | Covers |
-| --- | --- | --- | --- |
-| `login.feature` | 1 scenario, 1 outline (2 examples) | `@login` | Valid login (200); invalid credentials (400 + error message assertion), with the bad credential pairs loaded from `testdata/invalidLogins.json` |
-| `createAccount.feature` | 1 | `@createAccount` | Creating a CHECKING account from an existing funding account |
-| `accountLookUp.feature` | 1 outline (2 examples), 1 scenario | `@lookUp` | Account lookup by ID — existing (200) and non-existent (400); the 200 response is validated against a JSON schema |
-| `depositValidAmount.feature` | 2 scenarios, 1 outline (2 examples) | `@deposit`, `@smoke`, `@regression`, `@known-defect` | Valid deposit: confirmation message, balance increases by exactly the amount, and the transaction row exists in the database. Deposit into a non-existent account: 400 with the "could not find account" message. Invalid amounts (`0.00`, `-50.00`): expected to be rejected, balance unchanged (see known defects) |
-| `transfer.feature` | 1 scenario | `@transfer` | Transfer between two of a customer's own accounts: confirmation message, the source balance drops by the amount and the destination balance rises by the amount. Both accounts are created per scenario, so nothing depends on seeded balances |
-| `security.feature` | 1 scenario | `@security`, `@known-defect` | Authorization: a logged-in customer must not be able to read an account owned by another customer (expects `403`; ParaBank returns `200`, see known defects) |
+| Feature | Scenarios | Covers |
+| --- | --- | --- |
+| `login.feature` | 1 scenario, 1 outline (2 examples) | Valid login (200); invalid credentials (400 + error message), bad pairs loaded from `testdata/invalidLogins.json` |
+| `createAccount.feature` | 1 | Creating a CHECKING account from an existing funding account |
+| `accountLookUp.feature` | 2 | Account lookup (200, JSON, response time, schema); non-existent account (expects 404) |
+| `depositValidAmount.feature` | 3 scenarios, 1 outline (2 examples) | Valid deposit checked through the API and the database; deposit into a missing account; deposit appears in the transaction history; invalid amounts (`0.00`, `-50.00`) |
+| `withdraw.feature` | 5 | Valid withdrawal and balance change; over-balance, zero and negative amounts; withdrawal appears in the transaction history |
+| `transfer.feature` | 3 scenarios, 1 outline (2 examples) | Transfer between a customer's own accounts with both balances checked; zero, negative, over-balance and same-account transfers |
+| `invalidRequests.feature` | 2 outlines (4 examples) | Data-driven negative tests: a required field missing (deposit, withdraw, transfer) and a bad value (`newAccountType=9`) must give `400`, not `500` |
+| `security.feature` | 1 | A customer must not read another customer's account (expects `403`) |
 
-The default run executes 9 scenarios plus a database connection smoke test (`DbConnectionTest`). The `@known-defect` scenarios (the 2 invalid-deposit examples and the authorization check) run only on request.
+**26 scenarios in total.** The default run executes **11 scenarios plus a database connection smoke test** (12 tests). The other **15 are `@known-defect`** and run only on request, see [DEFECTS.md](DEFECTS.md).
 
 ### Traceability
 
 Every scenario carries one unique `@PB-nnn` tag, written in the style of a Jira key (`PB` is a placeholder project key; in a real project the tag holds the ticket id, and test-management tools such as Xray read it from there). Run a single requirement with `mvn test -Dcucumber.filter.tags="@PB-401"`.
 
-| ID | Scenario | Endpoint | Other tags | Status |
-| --- | --- | --- | --- | --- |
-| `PB-101` | User logs in with valid credentials | `GET /login/{user}/{pass}` | `@login` | Active |
-| `PB-102` | Login fails with invalid credentials (outline: wrong password, unknown user) | `GET /login/{user}/{pass}` | `@login`, `@negativeLogin` | Active |
-| `PB-201` | Account lookup returns 200, JSON, matches schema | `GET /accounts/{id}` | `@lookUp` | Active |
-| `PB-202` | Non-existent account is rejected | `GET /accounts/{id}` | `@negativelookUp` | Active |
-| `PB-301` | User creates a new checking account | `POST /createAccount` | `@createAccount` | Active |
-| `PB-401` | Customer deposits a valid amount (API and database checked) | `POST /deposit` | `@deposit`, `@smoke`, `@regression` | Active |
-| `PB-402` | Customer cannot deposit an invalid amount (`0.00`, `-50.00`) | `POST /deposit` | `@deposit`, `@negative`, `@known-defect` | Known defect: ParaBank accepts these |
-| `PB-403` | Customer cannot deposit into a non-existent account | `POST /deposit` | `@deposit`, `@negative` | Active |
-| `PB-501` | A customer cannot read another customer's account | `GET /accounts/{id}` | `@security`, `@known-defect` | Known defect: ParaBank returns 200 |
-| `PB-601` | Customer transfers funds between their own accounts (both balances checked) | `POST /transfer` | `@transfer` | Active |
+| ID | Scenario | Endpoint | Status |
+| --- | --- | --- | --- |
+| `PB-101` | User logs in with valid credentials | `GET /login/{user}/{pass}` | Active |
+| `PB-102` | Login fails with invalid credentials (outline) | `GET /login/{user}/{pass}` | Active |
+| `PB-201` | Account lookup returns 200, JSON, matches schema | `GET /accounts/{id}` | Active |
+| `PB-202` | Non-existent account is rejected with 404 | `GET /accounts/{id}` | Known defect (returns 400) |
+| `PB-301` | User creates a new checking account | `POST /createAccount` | Active |
+| `PB-401` | Customer deposits a valid amount (API and database) | `POST /deposit` | Active |
+| `PB-402` | Customer cannot deposit `0.00` or `-50.00` | `POST /deposit` | Known defect |
+| `PB-403` | Cannot deposit into a non-existent account | `POST /deposit` | Active |
+| `PB-404` | A deposit appears in the transaction history | `GET /accounts/{id}/transactions` | Active |
+| `PB-405` | A request missing a required field is rejected (outline) | `POST /deposit`, `/withdraw`, `/transfer` | Known defect (returns 500) |
+| `PB-501` | A customer cannot read another customer's account | `GET /accounts/{id}` | Known defect (not fixed) |
+| `PB-601` | Customer transfers between their own accounts | `POST /transfer` | Active |
+| `PB-602` | Cannot transfer `0.00` or `-50.00` (outline) | `POST /transfer` | Known defect |
+| `PB-603` | Cannot transfer more than the source holds | `POST /transfer` | Known defect |
+| `PB-604` | Cannot transfer to the same account | `POST /transfer` | Known defect |
+| `PB-701` | Withdrawal within the balance | `POST /withdraw` | Active |
+| `PB-702` | Cannot withdraw more than the balance | `POST /withdraw` | Known defect |
+| `PB-703` | Cannot withdraw `0.00` | `POST /withdraw` | Known defect |
+| `PB-704` | Cannot withdraw `-50.00` | `POST /withdraw` | Known defect |
+| `PB-705` | A withdrawal appears in the transaction history | `GET /accounts/{id}/transactions` | Active |
+| `PB-801` | A request with a bad value is rejected (`newAccountType=9`) | `POST /createAccount` | Known defect (returns 500) |
 
-The deposit feature creates its own checking account in a `Background` step, so it never depends on the state of a shared seed account, and it asserts the *change* in balance instead of an absolute value.
+Each feature that changes money creates its own checking account in a `Background` step, so no scenario depends on the state of a shared seed account, and balances are asserted as a *change* instead of an absolute value.
 
 ---
 
 ## Known defects found in ParaBank
 
-These are findings about the system under test, not framework bugs.
+[DEFECTS.md](DEFECTS.md) lists every finding with expected vs actual behaviour. In short: ParaBank accepts zero and negative amounts, allows overdrafts, crashes with a `500` on missing or invalid parameters, answers `400` where `404` is correct, and has no authorization.
 
-| Finding | Evidence | Test |
-| --- | --- | --- |
-| `/deposit` accepts zero and negative amounts | HTTP 200 for `amount=0.0` and `amount=-50.0`; the `-50.0` call lowered the account balance by 50 (a deposit acting as a withdrawal) | `Customer cannot deposit an invalid amount`, tagged `@known-defect` |
-| No authorization: any caller can read another customer's account | `GET /accounts/13455` returns `200` and the account data although it belongs to customer 12323, not the logged-in customer (John, 12212). A secure API returns `403` | `A customer cannot read another customer's account` (`@PB-501`), tagged `@known-defect` |
-| No authentication on data endpoints | `GET /customers/12212` and `GET /accounts/{id}` return `200` with no credentials at all. Only `/login` checks anything, and it issues no token or session, so later requests cannot carry an identity | Observed manually; no dedicated test yet |
-| Login credentials travel in the URL | `GET /login/{username}/{password}` | Observed in `LoginSteps`; no dedicated test yet |
-
-The deposit scenario is written for the **correct** behaviour and quarantined with a tag, so CI stays meaningful and the test starts guarding the behaviour as soon as the API is fixed. Run it on demand to see the failure:
+Each defect is a scenario written for the **correct** behaviour and tagged `@known-defect`, so the default run and CI stay meaningful while the findings stay executable. To prove the tests are right and not just failing, a patched local copy of ParaBank on port 8081 fixes them: **all 15 fail on the stock app, 14 pass on the patched one** (the authorization defect needs a real authentication design, so it stays open).
 
 ```bash
-mvn test -Dtest=TestRunner -Dcucumber.filter.tags="@known-defect"
+# stock ParaBank (port 8080): all 15 fail
+mvn clean test -Dcucumber.filter.tags="@known-defect"
+
+# patched copy (port 8081): 14 pass, PB-501 fails
+mvn clean test -Dbase.url=http://localhost:8081/parabank/services/bank \
+  -Ddb.hsqldb.url=jdbc:hsqldb:hsql://localhost:9002/parabank \
+  -Dcucumber.filter.tags="@known-defect"
 ```
 
 ---
@@ -213,10 +225,11 @@ src/
     │   ├── runners/
     │   │   ├── TestRunner.java           # Cucumber + TestNG entry point
     │   │   └── FailedTestRunner.java     # Re-runs scenarios that failed last time
-    │   └── stepdefinitions/              # Login, CreateAccount, AccountLookUp, Deposit, Transfer, Security, CommonSteps (shared steps)
+    │   └── stepdefinitions/              # Login, CreateAccount, AccountLookUp, Deposit, Withdraw, Transfer, InvalidRequests, Security, CommonSteps (shared steps)
     └── resources/
         ├── features/                     # Gherkin specifications
         ├── testdata/invalidLogins.json   # Bad credential pairs used by the negative login outline
+        ├── testdata/validRequests.json   # Valid request per endpoint, with {accountId}/{customerId} placeholders, broken one field at a time by the negative outlines
         ├── schemas/account.json          # JSON schema for the account response (contract test)
         ├── cucumber.properties           # Default tag filter
         ├── extent.properties             # ExtentReports configuration and system info
@@ -267,6 +280,8 @@ A failed scenario therefore carries the exact HTTP exchange that caused it — n
 4. Uploads the reports (`test-output/`, Allure, Cucumber HTML/JSON/XML, `logs/`) as a build artifact, even when tests fail.
 5. On `main`, publishes the Allure report to GitHub Pages in a separate `deploy-report` job, at <https://podshobosh.github.io/parabank-api-tests/>.
 
+A second job, `known-defects`, runs only the `@known-defect` scenarios against a fresh stock ParaBank. It is marked `continue-on-error`, so the 15 expected failures show in the Actions run (and in the `known-defect-reports` artifact) without turning the build red. Its results are not published to GitHub Pages, so the public report stays the clean regression run.
+
 ---
 
 ## Design notes
@@ -310,4 +325,9 @@ A failed scenario therefore carries the exact HTTP exchange that caused it — n
 - [x] Jira-style tags and a traceability table (requirement to scenario)
 - [ ] Maven wrapper (`mvnw`) so the repo is clone-and-run without a local Maven install
 - [x] Parallel execution via surefire thread configuration (writes serialized)
-- [ ] Expanded coverage: fund transfers, bill pay, transaction search
+- [x] Fund transfers, withdrawals and transaction-history checks
+- [x] Known defects documented ([DEFECTS.md](DEFECTS.md)) and proven against a patched build
+- [x] Data-driven negative tests (missing field, bad value) from a JSON fixture
+- [x] `@known-defect` CI job that reports without failing the build
+- [ ] Bill pay and loan requests
+- [ ] Schema validation for every endpoint, not only account lookup
