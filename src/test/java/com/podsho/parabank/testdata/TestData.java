@@ -12,6 +12,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * the feature files.
  */
 public class TestData {
+    private static final String ACCOUNT_ID_PLACEHOLDER = "{accountId}";
+    private static final String CUSTOMER_ID_PLACEHOLDER = "{customerId}";
+
+    public static Map<String, Object> validParamsFor(String endpoint, String accountId, String customerId) {
+        Map<String, Object> params = validRequest(endpoint);
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            if (ACCOUNT_ID_PLACEHOLDER.equals(entry.getValue())) {
+                entry.setValue(accountId);
+            }
+            if (CUSTOMER_ID_PLACEHOLDER.equals(entry.getValue())) {
+                entry.setValue(customerId);
+            }
+        }
+        return params;
+    }
 
     public static LoginCase invalidLogin(String name) {
         try (InputStream in = TestData.class.getClassLoader().getResourceAsStream("testdata/invalidLogins.json")) {

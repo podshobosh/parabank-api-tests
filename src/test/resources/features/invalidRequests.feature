@@ -18,3 +18,12 @@ Feature: Invalid requests are rejected cleanly
       | /deposit  | amount |
       | /withdraw | amount |
       | /transfer | amount |
+
+  @negative @known-defect @PB-801
+  Scenario Outline: A request containing bad values is rejected
+    When a POST to "<endpoint>" is sent with "<field>" and set to "<value>"
+    Then status code should be 400
+
+    Examples:
+      | endpoint       | field          | value |
+      | /createAccount | newAccountType |     9 |

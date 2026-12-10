@@ -11,5 +11,10 @@
     "fromAccountId": "{accountId}",
     "toAccountId": "{accountId}",
     "amount": "10.00"
+  },
+  "/createAccount": {
+    "customerId": "{customerId}",
+    "newAccountType": "0",
+    "fromAccountId": "{accountId}"
   }
 }
