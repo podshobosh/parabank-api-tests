@@ -62,6 +62,7 @@ public class TestData {
                 throw new IllegalArgumentException("No valid request defined for endpoint: " + endpoint);
             }
             return params;
+            
         } catch (IOException e) {
             throw new RuntimeException("Could not read validRequests.json", e);
         }
