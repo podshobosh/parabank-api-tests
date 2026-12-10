@@ -1,0 +1,15 @@
+{
+  "/deposit": {
+    "accountId": "{accountId}",
+    "amount": "10.00"
+  },
+  "/withdraw": {
+    "accountId": "{accountId}",
+    "amount": "10.00"
+  },
+  "/transfer": {
+    "fromAccountId": "{accountId}",
+    "toAccountId": "{accountId}",
+    "amount": "10.00"
+  }
+}

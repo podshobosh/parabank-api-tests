@@ -2,10 +2,15 @@ package com.podsho.parabank.testdata;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Map;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/** Loads named test cases from JSON files under testdata/, keeping data out of the feature files. */
+/**
+ * Loads named test cases from JSON files under testdata/, keeping data out of
+ * the feature files.
+ */
 public class TestData {
 
     public static LoginCase invalidLogin(String name) {
@@ -25,7 +30,26 @@ public class TestData {
         } catch (IOException e) {
             throw new RuntimeException("Could not read invalidLogins.json", e);
         }
+    }
 
+    public static Map<String, Object> validRequest(String endpoint) { // new, goes here
+        try (InputStream in = TestData.class.getClassLoader().getResourceAsStream("testdata/validRequests.json")) {
+            if (in == null) {
+                throw new IllegalArgumentException("testdata/validRequests.json not found on the classpath");
+            }
+
+            Map<String, Map<String, Object>> requests = new ObjectMapper().readValue(in,
+                    new TypeReference<Map<String, Map<String, Object>>>() {
+                    });
+
+            Map<String, Object> params = requests.get(endpoint);
+            if (params == null) {
+                throw new IllegalArgumentException("No valid request defined for endpoint: " + endpoint);
+            }
+            return params;
+        } catch (IOException e) {
+            throw new RuntimeException("Could not read validRequests.json", e);
+        }
     }
 
 }

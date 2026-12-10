@@ -41,6 +41,19 @@ public class AccountService {
     }
 
     /**
+     * Sends a POST with exactly the params given, so negative tests can leave fields out
+     * @param endpoint
+     * @param params
+     * @return
+     */
+    public Response postParams(String endpoint, Map<String, Object> params) {
+
+        synchronized (WRITE_LOCK) {
+            return client.postWithParams(endpoint, params);
+        }
+    }
+
+    /**
      * Deposits into an account. Returns the raw response without checking the
      * status, because invalid deposits are asserted on by the scenarios.
      */
