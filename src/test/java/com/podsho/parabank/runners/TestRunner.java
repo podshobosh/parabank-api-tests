@@ -20,8 +20,8 @@ import com.podsho.parabank.listeners.AllureReportListener;
         // No hardcoded tag filter: every scenario runs by default.
         // Filter at runtime instead, e.g.
         // mvn test -Dcucumber.filter.tags="@smoke"
-        // mvn test -Dcucumber.filter.tags="@login or @lookUp"
-        // mvn test -Dcucumber.filter.tags="not @createAccount"
+        // mvn test -Dcucumber.filter.tags="@login or @accounts"
+        // mvn test -Dcucumber.filter.tags="not @transfer"
         // mvn test -Dtest=TestRunner -Dcucumber.execution.dry-run=true
 
         /*

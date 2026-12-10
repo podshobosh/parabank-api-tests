@@ -1,9 +1,10 @@
+@regression @accounts
 Feature: Account lookup by account ID
 
   Background:
     Given the ParaBank API is available
 
-  @lookUp @PB-201
+  @PB-201 @positive @smoke @SEVERITY=normal
   Scenario: Account lookup returns expected status code
     Given a customer with a checking account
     When the account is requested
@@ -12,7 +13,7 @@ Feature: Account lookup by account ID
     And response is JSON
     And the response matches the account schema
 
-  @negativelookUp @PB-202 @known-defect
+  @PB-202 @negative @SEVERITY=minor @known-defect
   Scenario: Non-existent account is rejected
     Given non-existent account
     When the account is requested

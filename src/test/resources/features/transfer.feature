@@ -1,10 +1,10 @@
-@transfer
+@regression @transfer
 Feature: Transfer funds between a customer's accounts
 
   Background:
     Given the ParaBank API is available
 
-  @PB-601
+  @PB-601 @positive @smoke @SEVERITY=critical
   Scenario: A customer wants to move money from one account to another
     Given a customer with two checking accounts
     And the balance of both accounts is recorded
@@ -18,7 +18,7 @@ Feature: Transfer funds between a customer's accounts
   # these scenarios fail until the API validates input. Excluded from the default
   # run via cucumber.properties; run them with -Dcucumber.filter.tags="@known-defect".
 
-  @negative @known-defect @PB-602
+  @PB-602 @negative @SEVERITY=critical @known-defect
   Scenario Outline: A customer cannot transfer an invalid amount
     Given a customer with two checking accounts
     And the balance of both accounts is recorded
@@ -31,7 +31,7 @@ Feature: Transfer funds between a customer's accounts
       |   0.00 |
       | -50.00 |
 
-  @negative @known-defect @PB-603
+  @PB-603 @negative @SEVERITY=critical @known-defect
   Scenario: A customer cannot transfer more than the source account holds
     Given a customer with two checking accounts
     And the balance of both accounts is recorded
@@ -39,7 +39,7 @@ Feature: Transfer funds between a customer's accounts
     Then the transfer is rejected
     And the balances of both accounts are unchanged
 
-  @negative @known-defect @PB-604
+  @PB-604 @negative @SEVERITY=critical @known-defect
   Scenario: A customer cannot transfer money to the same account
     Given a customer with two checking accounts
     And the balance of both accounts is recorded

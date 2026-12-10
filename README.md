@@ -75,19 +75,32 @@ mvn test -Dcucumber.filter.tags="@smoke"
 ```
 
 ```bash
-mvn test -Dcucumber.filter.tags="@login or @lookUp"
+mvn test -Dcucumber.filter.tags="@login or @accounts"
 ```
 
 ```bash
 mvn test -Dcucumber.filter.tags="@deposit and not @known-defect"
 ```
 
-| Tag | Meaning |
-| --- | --- |
-| `@login`, `@lookUp`, `@createAccount`, `@deposit` | Feature domain |
-| `@smoke` | Fast happy-path checks |
-| `@regression` | Full behaviour coverage for the feature |
-| `@known-defect` | Correct expected behaviour that ParaBank currently violates; excluded by default |
+Tags follow one convention: lowercase, one category per kind of tag.
+
+| Kind | Tags | Meaning |
+| --- | --- | --- |
+| Suite | `@regression` | Every scenario; the full regression suite |
+| Suite | `@smoke` | Fast happy-path checks on the core flows (login, lookup, create, deposit, withdraw, transfer) |
+| Area | `@login` `@accounts` `@deposit` `@withdraw` `@transfer` `@security` `@validation` | The feature a scenario belongs to (set once per feature file) |
+| Type | `@positive` / `@negative` | Expected behaviour vs rejection of bad input |
+| Severity | `@SEVERITY=critical` / `normal` / `minor` | Shown as the Severity chart in the Allure report: critical = money movement and security, normal = the rest, minor = cosmetic (for example status-code choice) |
+| Traceability | `@PB-nnn` | One unique id per scenario (see the table below) |
+| Status | `@known-defect` | Correct expected behaviour that ParaBank currently violates; excluded by default |
+
+Combine them with `and`, `or` and `not`:
+
+```bash
+mvn test -Dcucumber.filter.tags="@smoke"
+mvn test -Dcucumber.filter.tags="@transfer and @negative"
+mvn test -Dcucumber.filter.tags="@SEVERITY=critical and not @known-defect"
+```
 
 ### Re-running failures
 
